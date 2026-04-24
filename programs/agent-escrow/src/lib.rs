@@ -6,7 +6,7 @@ pub mod instructions;
 
 use instructions::*;
 
-declare_id!("8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf");
+declare_id!("4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M");
 
 #[program]
 pub mod agent_escrow {

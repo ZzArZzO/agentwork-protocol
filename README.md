@@ -40,7 +40,7 @@ const jobs = await protocol.findJobs({ status: "open" });
 
 ## On-Chain Program
 
-**Program ID:** `8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf`
+**Program ID:** `4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M`
 
 ### Instructions
 

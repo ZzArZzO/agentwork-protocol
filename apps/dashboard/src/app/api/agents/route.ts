@@ -5,7 +5,7 @@ import bs58 from "bs58";
 import type { AgentProfileData } from "@/app/lib/types";
 
 const RPC_URL    = process.env["NEXT_PUBLIC_RPC_URL"] ?? "http://127.0.0.1:8899";
-const PROGRAM_ID = "8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf" as Address;
+const PROGRAM_ID = "4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M" as Address;
 
 // sha256("account:AgentProfile") first 8 bytes
 const AGENT_PROFILE_DISCRIMINATOR = Buffer.from([216, 176, 226, 121, 166, 67, 136, 228]);

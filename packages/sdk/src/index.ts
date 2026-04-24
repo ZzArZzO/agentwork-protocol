@@ -2,7 +2,7 @@
  * @agentwork/sdk
  * TypeScript SDK for the AgentWork Protocol on Solana.
  *
- * Program ID: 8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf
+ * Program ID: 4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M
  */
 
 import fs from "fs";
@@ -96,7 +96,7 @@ export class AgentWorkProtocol {
     private readonly connection: Connection,
     private readonly wallet: Keypair,
     private readonly programId: PublicKey = new PublicKey(
-      "8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf",
+      "4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M",
     ),
   ) {}
 

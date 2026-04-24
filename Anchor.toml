@@ -7,7 +7,7 @@ seeds = false
 skip-lint = false
 
 [programs.localnet]
-agent_escrow = "8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf"
+agent_escrow = "4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M"
 
 [programs.devnet]
 # agent_escrow = "<DEPLOYED_PROGRAM_ID>"  # populate after first devnet deploy
