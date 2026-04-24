@@ -1,0 +1,19 @@
+{
+  "name": "@agentwork/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for AgentWork Protocol",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.30.1",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

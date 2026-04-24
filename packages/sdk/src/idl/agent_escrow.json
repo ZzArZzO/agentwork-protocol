@@ -1,0 +1,200 @@
+{
+  "address": "8fyDbgDaSdBXh8hbo7thF2xqAKRSeucm9oB7j4p5Udvf",
+  "metadata": {
+    "name": "agent_escrow",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "On-chain escrow program for multi-agent SOL payment coordination"
+  },
+  "instructions": [
+    {
+      "name": "post_job",
+      "discriminator": [34, 208, 58, 248, 129, 234, 179, 211],
+      "accounts": [
+        { "name": "coordinator", "writable": true, "signer": true },
+        { "name": "job", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [106, 111, 98] }, { "kind": "account", "path": "coordinator" }, { "kind": "arg", "path": "job_id" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "job_id", "type": "u64" },
+        { "name": "reward_lamports", "type": "u64" },
+        { "name": "description", "type": "string" }
+      ]
+    },
+    {
+      "name": "claim_job",
+      "discriminator": [9, 160, 5, 231, 116, 123, 198, 14],
+      "accounts": [
+        { "name": "worker", "writable": false, "signer": true },
+        { "name": "job", "writable": true }
+      ],
+      "args": []
+    },
+    {
+      "name": "complete_job",
+      "discriminator": [221, 216, 225, 72, 101, 250, 3, 11],
+      "accounts": [
+        { "name": "coordinator", "signer": true },
+        { "name": "worker", "writable": true },
+        { "name": "job", "writable": true }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_job",
+      "discriminator": [126, 241, 155, 241, 50, 236, 83, 118],
+      "accounts": [
+        { "name": "coordinator", "writable": true, "signer": true },
+        { "name": "job", "writable": true }
+      ],
+      "args": []
+    },
+    {
+      "name": "register_agent",
+      "discriminator": [135, 157, 66, 195, 2, 113, 175, 30],
+      "accounts": [
+        { "name": "owner", "writable": true, "signer": true },
+        { "name": "agent_profile", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [97, 103, 101, 110, 116, 45, 112, 114, 111, 102, 105, 108, 101] }, { "kind": "account", "path": "owner" }] } },
+        { "name": "system_program", "address": "11111111111111111111111111111111" }
+      ],
+      "args": [
+        { "name": "capabilities", "type": { "vec": "string" } }
+      ]
+    },
+    {
+      "name": "update_reputation",
+      "discriminator": [194, 220, 43, 201, 54, 209, 49, 178],
+      "accounts": [
+        { "name": "coordinator", "signer": true },
+        { "name": "worker" },
+        { "name": "agent_profile", "writable": true, "pda": { "seeds": [{ "kind": "const", "value": [97, 103, 101, 110, 116, 45, 112, 114, 111, 102, 105, 108, 101] }, { "kind": "account", "path": "worker" }] } },
+        { "name": "job" }
+      ],
+      "args": [
+        { "name": "reward_lamports", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Job",
+      "discriminator": [75, 124, 80, 203, 161, 180, 202, 80]
+    },
+    {
+      "name": "AgentProfile",
+      "discriminator": [60, 227, 42, 24, 0, 87, 86, 205]
+    }
+  ],
+  "events": [
+    {
+      "name": "JobPosted",
+      "discriminator": [18, 171, 12, 141, 212, 169, 183, 52],
+      "fields": [
+        { "name": "job_id", "type": "u64", "index": false },
+        { "name": "coordinator", "type": "pubkey", "index": false },
+        { "name": "reward_lamports", "type": "u64", "index": false }
+      ]
+    },
+    {
+      "name": "JobClaimed",
+      "discriminator": [176, 110, 104, 38, 27, 220, 61, 191],
+      "fields": [
+        { "name": "job_id", "type": "u64", "index": false },
+        { "name": "worker", "type": "pubkey", "index": false }
+      ]
+    },
+    {
+      "name": "JobCompleted",
+      "discriminator": [176, 207, 246, 115, 95, 179, 9, 132],
+      "fields": [
+        { "name": "job_id", "type": "u64", "index": false },
+        { "name": "worker", "type": "pubkey", "index": false },
+        { "name": "reward_lamports", "type": "u64", "index": false }
+      ]
+    },
+    {
+      "name": "JobCancelled",
+      "discriminator": [203, 84, 143, 130, 48, 134, 74, 191],
+      "fields": [
+        { "name": "job_id", "type": "u64", "index": false },
+        { "name": "coordinator", "type": "pubkey", "index": false }
+      ]
+    },
+    {
+      "name": "AgentRegistered",
+      "discriminator": [191, 78, 217, 54, 232, 100, 189, 85],
+      "fields": [
+        { "name": "owner", "type": "pubkey", "index": false },
+        { "name": "capabilities", "type": { "vec": "string" }, "index": false }
+      ]
+    },
+    {
+      "name": "ReputationUpdated",
+      "discriminator": [26, 36, 187, 150, 235, 90, 106, 89],
+      "fields": [
+        { "name": "worker", "type": "pubkey", "index": false },
+        { "name": "jobs_completed", "type": "u64", "index": false },
+        { "name": "reputation_score", "type": "u16", "index": false }
+      ]
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "JobNotOpen", "msg": "Job is not in Open status" },
+    { "code": 6001, "name": "JobNotClaimed", "msg": "Job is not in Claimed status" },
+    { "code": 6002, "name": "DescriptionTooLong", "msg": "Job description exceeds maximum length of 256 bytes" },
+    { "code": 6003, "name": "ZeroReward", "msg": "Reward must be greater than zero" },
+    { "code": 6004, "name": "UnauthorizedCoordinator", "msg": "Only the coordinator can perform this action" },
+    { "code": 6005, "name": "UnauthorizedWorker", "msg": "Only the assigned worker can perform this action" },
+    { "code": 6006, "name": "NoWorkerAssigned", "msg": "Worker has not been assigned to this job" },
+    { "code": 6007, "name": "ArithmeticOverflow", "msg": "Arithmetic overflow in lamport calculation" },
+    { "code": 6008, "name": "TooManyCapabilities", "msg": "Agent has registered too many capabilities" },
+    { "code": 6009, "name": "CapabilityTooLong", "msg": "Capability string exceeds maximum length of 32 bytes" },
+    { "code": 6010, "name": "AgentProfileNotFound", "msg": "Agent profile not found for this worker" }
+  ],
+  "types": [
+    {
+      "name": "Job",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "id", "type": "u64" },
+          { "name": "coordinator", "type": "pubkey" },
+          { "name": "worker", "type": { "option": "pubkey" } },
+          { "name": "reward_lamports", "type": "u64" },
+          { "name": "description", "type": "string" },
+          { "name": "status", "type": { "defined": { "name": "JobStatus" } } },
+          { "name": "created_at", "type": "i64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "AgentProfile",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "owner", "type": "pubkey" },
+          { "name": "capabilities", "type": { "vec": "string" } },
+          { "name": "jobs_completed", "type": "u64" },
+          { "name": "jobs_failed", "type": "u64" },
+          { "name": "reputation_score", "type": "u16" },
+          { "name": "total_earned_lamports", "type": "u64" },
+          { "name": "registered_at", "type": "i64" },
+          { "name": "bump", "type": "u8" }
+        ]
+      }
+    },
+    {
+      "name": "JobStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Open" },
+          { "name": "Claimed" },
+          { "name": "Completed" },
+          { "name": "Cancelled" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@solana-agent-payments/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/coordinator.ts",
+    "dev:coordinator": "tsx watch src/coordinator.ts",
+    "dev:worker": "tsx watch src/worker.ts",
+    "build": "tsc --project tsconfig.json",
+    "start:coordinator": "node dist/coordinator.js",
+    "start:worker": "node dist/worker.js",
+    "typecheck": "tsc --project tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.30.1",
+    "@solana/kit": "^2.0.0",
+    "@solana/web3.js": "^1.95.0",
+    "bn.js": "^5.2.1",
+    "solana-agent-kit": "^2.0.0",
+    "dotenv": "^16.4.0"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.6",
+    "@types/node": "^20.14.0",
+    "tsx": "^4.15.0",
+    "typescript": "^5.5.0"
+  }
+}

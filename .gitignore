@@ -1,0 +1,35 @@
+# ── Node ───────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# ── Build outputs ──────────────────────────────────────────────────────────────
+dist/
+.next/
+out/
+
+# ── Anchor / Solana ────────────────────────────────────────────────────────────
+target/
+.anchor/
+test-ledger/
+
+# ── Secrets — NEVER commit ─────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*-keypair.json
+*_keypair.json
+id.json
+deploy-keypair.json
+
+# ── OS / Editor ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+
+# ── Generated IDL (canonical copy lives in packages/sdk/src/idl/) ─────────────
+target/idl/
+target/types/
