@@ -17,83 +17,9 @@ import { Program, AnchorProvider, BN, web3 } from "@coral-xyz/anchor";
 import { createSolanaRpc, address, lamports } from "@solana/kit";
 
 // ---------------------------------------------------------------------------
-// Extended IDL — base IDL + register_agent / update_reputation + AgentProfile
+// IDL — real IDL from the compiled program (includes all 6 instructions)
 // ---------------------------------------------------------------------------
-const BASE_IDL = require("../target/idl/agent_escrow.json");
-
-const IDL: any = {
-  ...BASE_IDL,
-  instructions: [
-    ...BASE_IDL.instructions,
-    // register_agent(capabilities: string[])
-    // accounts: agentProfile (PDA), owner (signer), systemProgram
-    {
-      name: "register_agent",
-      discriminator: [0, 0, 0, 0, 0, 0, 0, 1], // placeholder — runtime uses name-based dispatch
-      accounts: [
-        {
-          name: "agentProfile",
-          writable: true,
-          pda: {
-            seeds: [
-              { kind: "const", value: Array.from(Buffer.from("agent-profile")) },
-              { kind: "account", path: "owner" },
-            ],
-          },
-        },
-        { name: "owner", writable: true, signer: true },
-        { name: "systemProgram", address: "11111111111111111111111111111111" },
-      ],
-      args: [{ name: "capabilities", type: { vec: "string" } }],
-    },
-    // update_reputation(reward_lamports: u64)
-    // accounts: coordinator (signer), worker (unchecked), agentProfile (worker's PDA), job
-    {
-      name: "update_reputation",
-      discriminator: [0, 0, 0, 0, 0, 0, 0, 2], // placeholder
-      accounts: [
-        { name: "coordinator", signer: true },
-        { name: "worker" },
-        {
-          name: "agentProfile",
-          writable: true,
-          pda: {
-            seeds: [
-              { kind: "const", value: Array.from(Buffer.from("agent-profile")) },
-              { kind: "account", path: "worker" },
-            ],
-          },
-        },
-        { name: "job", writable: true },
-        { name: "systemProgram", address: "11111111111111111111111111111111" },
-      ],
-      args: [{ name: "rewardLamports", type: "u64" }],
-    },
-  ],
-  accounts: [
-    ...BASE_IDL.accounts,
-    {
-      name: "AgentProfile",
-      discriminator: [0, 0, 0, 0, 0, 0, 0, 3], // placeholder
-    },
-  ],
-  types: [
-    ...BASE_IDL.types,
-    {
-      name: "AgentProfile",
-      type: {
-        kind: "struct",
-        fields: [
-          { name: "owner", type: "pubkey" },
-          { name: "capabilities", type: { vec: "string" } },
-          { name: "jobsCompleted", type: "u64" },
-          { name: "reputationScore", type: "u64" },
-          { name: "bump", type: "u8" },
-        ],
-      },
-    },
-  ],
-};
+const IDL: any = require("../target/idl/agent_escrow.json");
 
 // ---------------------------------------------------------------------------
 // Constants

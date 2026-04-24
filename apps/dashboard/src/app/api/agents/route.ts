@@ -8,7 +8,7 @@ const RPC_URL    = process.env["NEXT_PUBLIC_RPC_URL"] ?? "http://127.0.0.1:8899"
 const PROGRAM_ID = "4V6TyWgskeCjSHcKQeqFiRVJaXk4M3ypCsH375st5c2M" as Address;
 
 // sha256("account:AgentProfile") first 8 bytes
-const AGENT_PROFILE_DISCRIMINATOR = Buffer.from([216, 176, 226, 121, 166, 67, 136, 228]);
+const AGENT_PROFILE_DISCRIMINATOR = Buffer.from([60, 227, 42, 24, 0, 87, 86, 205]);
 
 function readVecString(buf: Buffer, offset: number): { strings: string[]; nextOffset: number } {
   const count = buf.readUInt32LE(offset);

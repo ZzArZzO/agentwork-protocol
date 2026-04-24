@@ -10,10 +10,12 @@ const COORDINATOR_ADDR   = process.env["COORDINATOR_ADDRESS"]  as Address;
 const WORKER_ADDRS: Address[] = (process.env["WORKER_ADDRESSES"] ?? "")
   .split(",").filter(Boolean).map(a => a.trim() as Address);
 
-function parseJobStatus(data: Uint8Array): JobStatus {
-  // Single-byte status field — offset 8 (discriminator) + 8 (id) + 32 (coordinator) + 33 (worker)
-  const statusByte = data[8 + 8 + 32 + 33 + 8];
-  switch (statusByte) {
+// sha256("account:Job")[0..8] — discriminator for the Job account
+const JOB_DISCRIMINATOR = Buffer.from([75, 124, 80, 203, 161, 180, 202, 80]);
+const JOB_DISCRIMINATOR_B58 = bs58.encode(JOB_DISCRIMINATOR);
+
+function statusFromByte(b: number): JobStatus {
+  switch (b) {
     case 0:  return "Open";
     case 1:  return "Claimed";
     case 2:  return "Completed";
@@ -27,9 +29,7 @@ function parseJobAccount(pubkey: string, data: Uint8Array): Job | null {
     const view = new DataView(data.buffer, data.byteOffset);
     let offset = 8; // skip 8-byte discriminator
 
-    const idLo = view.getUint32(offset, true);
-    const idHi = view.getUint32(offset + 4, true);
-    offset += 8;
+    offset += 8; // id: u64 — not needed for UI
 
     offset += 32; // coordinator pubkey
 
@@ -48,10 +48,11 @@ function parseJobAccount(pubkey: string, data: Uint8Array): Job | null {
     const description = new TextDecoder().decode(data.slice(offset, offset + descLen));
     offset += descLen;
 
-    const status = parseJobStatus(data);
+    const status = statusFromByte(data[offset]);
+    offset += 1;
 
-    const createdAtLo = view.getUint32(offset + 1, true);
-    const createdAtHi = view.getInt32(offset + 5, true);
+    const createdAtLo = view.getUint32(offset, true);
+    const createdAtHi = view.getInt32(offset + 4, true);
     const createdAt = (createdAtHi * 2 ** 32 + createdAtLo) * 1000;
 
     return {
@@ -72,19 +73,26 @@ export async function GET(): Promise<NextResponse<ApiResponse>> {
   const rpc = createSolanaRpc(RPC_URL);
 
   const programAccounts = await rpc
-    .getProgramAccounts(PROGRAM_ID, { encoding: "base64", commitment: "confirmed" })
+    .getProgramAccounts(PROGRAM_ID, {
+      encoding: "base64",
+      commitment: "confirmed",
+      filters: [{ memcmp: { offset: 0n, bytes: JOB_DISCRIMINATOR_B58 as string & { readonly __brand: unique symbol } } } as never],
+    } as never)
     .send();
 
-  const jobs: Job[] = programAccounts
+  const jobs: Job[] = (programAccounts as Array<{ pubkey: string; account: { data: [string, string] } }>)
     .map(({ pubkey, account }) => {
-      const raw = Buffer.from(account.data[0] as string, "base64");
+      const raw = Buffer.from(account.data[0], "base64");
       return parseJobAccount(pubkey, new Uint8Array(raw));
     })
     .filter((j): j is Job => j !== null)
     .sort((a, b) => b.createdAt - a.createdAt);
 
-  const coordBalRes = await rpc.getBalance(COORDINATOR_ADDR, { commitment: "confirmed" }).send();
-  const coordinatorBalance = Number(coordBalRes.value);
+  let coordinatorBalance = 0;
+  if (COORDINATOR_ADDR) {
+    const coordBalRes = await rpc.getBalance(COORDINATOR_ADDR, { commitment: "confirmed" }).send();
+    coordinatorBalance = Number(coordBalRes.value);
+  }
 
   const workerBalances = await Promise.all(
     WORKER_ADDRS.map(async addr => {
